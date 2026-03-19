@@ -1,0 +1,6 @@
+@ECMST.Web_HostAddress = http://localhost:5249
+
+GET {{ECMST.Web_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
