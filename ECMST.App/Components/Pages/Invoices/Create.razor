@@ -1,0 +1,178 @@
+﻿@page "/Invoices/Create"
+@using ECMST.Domain
+@using Microsoft.AspNetCore.Components;
+@using System.ComponentModel.DataAnnotations;
+@inject ECMST.Database.ECMSTDbContext _dbcontext;
+
+<PageTitle>Home</PageTitle>
+
+@if (InvoiceIdToEdit != null)
+{
+    <h1>Update Invoice</h1>
+}
+else
+{
+    <h1>Create Invoice</h1>
+}
+
+
+<EditForm OnValidSubmit="@HandleValidSubmit"
+          EditContext="_editContext"
+          FormName="CreateInvoiceForm">
+    <DataAnnotationsValidator />
+    
+    <div class="form-field">
+        <label for="invoiceNumber">Invoice Number:</label>
+        <InputText id="invoiceNumber" @bind-Value="Invoice.InvoiceNumber" />
+    </div>
+
+    <div class="form-field">
+        <label for="invoiceDate">Invoice Date:</label>
+        <InputDate id="invoiceDate" @bind-Value="Invoice.InvoiceDate" />
+    </div>
+
+    <div class="form-field">
+        <label for="periodStart">Period start:</label>
+        <InputDate id="periodStart" @bind-Value="Invoice.PeriodStart" />
+    </div>
+
+    <div class="form-field">
+        <label for="periodEnd">Period end:</label>
+        <InputDate id="periodEnd" @bind-Value="Invoice.PeriodEnd" />
+    </div>
+
+    <div class="form-field">
+        <label for="energyConsumptioninKwh">Energy consumption (kWh):</label>
+        <InputNumber id="energyConsumptioninKwh" @bind-Value="Invoice.EnergyConsumptionInKwh" />
+    </div>
+
+    <div class="form-field">
+        <label for="energyInjectionInKwh">Energy injection (kWh):</label>
+        <InputNumber id="energyInjectionInKwh" @bind-Value="Invoice.EnergyInjectionInKwh" />
+    </div>
+
+    <div class="form-field">
+        <label for="peakInKw">Peak (Kw):</label>
+        <InputNumber id="peakInKw" @bind-Value="Invoice.PeakInKw" />
+    </div>
+
+    <ValidationSummary />
+
+    <button type="submit">
+        @if (InvoiceIdToEdit != null)
+        {
+            <span>Update Invoice</span>
+        }
+        else
+        {
+            <span>Create Invoice</span>
+        }
+    </button>
+
+    @if (InvoiceIdToEdit != null)
+    {
+        <button @onclick="(() => CancelEdit())" type="button">
+            Cancel
+        </button>
+    }
+</EditForm>
+
+@code {
+
+    [Parameter]
+    public EventCallback<Invoice> InvoiceCreated { get; set; }
+    [Parameter]
+    public EventCallback<Invoice> InvoiceUpdated { get; set; }
+    [Parameter]
+    public int? InvoiceIdToEdit { get; set; }
+
+    private EditContext? _editContext;
+
+    public CreateInvoiceModel Invoice { get; set; } = new();
+
+    protected override void OnParametersSet()
+    {
+        if (InvoiceIdToEdit == null)
+        {
+            Invoice = new CreateInvoiceModel();
+        }
+        else
+        {
+            var invoice = _dbcontext.Invoices.Find(InvoiceIdToEdit);
+            if (invoice != null)
+            {
+                Invoice = new CreateInvoiceModel(invoice);
+            }
+        }
+        _editContext = new(Invoice);
+    }
+
+    public async Task CancelEdit()
+    {
+        await InvoiceUpdated.InvokeAsync();
+        Invoice = new CreateInvoiceModel();
+        _editContext = new(Invoice);
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        if (InvoiceIdToEdit != null)
+        {
+            var existingInvoice = _dbcontext.Invoices.Find(InvoiceIdToEdit);
+            if (existingInvoice != null)
+            {
+                existingInvoice.InvoiceNumber = Invoice.InvoiceNumber;
+                existingInvoice.InvoiceDate = Invoice.InvoiceDate.Value;
+                existingInvoice.PeriodStart = Invoice.PeriodStart.Value;
+                existingInvoice.PeriodEnd = Invoice.PeriodEnd.Value;
+                existingInvoice.EnergyConsumptionInKwh = Invoice.EnergyConsumptionInKwh.Value;
+                existingInvoice.PeakInKw = Invoice.PeakInKw.Value;
+                existingInvoice.EnergyInjectionInKwh = Invoice.EnergyInjectionInKwh.Value;
+                _dbcontext.SaveChanges();
+                await InvoiceUpdated.InvokeAsync(existingInvoice);
+            }
+        }
+        else
+        {
+            var newInvoice = new Invoice(Invoice.InvoiceNumber, Invoice.InvoiceDate.Value, Invoice.PeriodStart.Value, Invoice.PeriodEnd.Value, Invoice.EnergyConsumptionInKwh.Value, Invoice.PeakInKw.Value, Invoice.EnergyInjectionInKwh.Value);
+            _dbcontext.Invoices.Add(newInvoice);
+            _dbcontext.SaveChanges();
+            await InvoiceCreated.InvokeAsync(newInvoice);
+        }
+
+        Invoice = new CreateInvoiceModel();
+        _editContext = new(Invoice);
+    }
+
+    public class CreateInvoiceModel
+    {
+        public CreateInvoiceModel() { }
+        public CreateInvoiceModel(Invoice invoice)
+        {
+            Id = invoice.Id;
+            InvoiceNumber = invoice.InvoiceNumber;
+            InvoiceDate = invoice.InvoiceDate;
+            PeriodStart = invoice.PeriodStart;
+            PeriodEnd = invoice.PeriodEnd;
+            EnergyConsumptionInKwh = invoice.EnergyConsumptionInKwh;
+            PeakInKw = invoice.PeakInKw;
+            EnergyInjectionInKwh = invoice.EnergyInjectionInKwh;
+        }
+
+        public int? Id { get; set; }
+        [Required]
+        public string? InvoiceNumber { get; set; }
+        [Required]
+        public DateTime? InvoiceDate { get; set; }
+        [Required]
+        public DateTime? PeriodStart { get; set; }
+        [Required]
+        public DateTime? PeriodEnd { get; set; }
+        [Required]
+        public decimal? EnergyConsumptionInKwh { get; set; }
+        [Required]
+        public decimal? EnergyInjectionInKwh { get; set; }
+        [Required]
+        public decimal? PeakInKw { get; set; }
+    }
+}

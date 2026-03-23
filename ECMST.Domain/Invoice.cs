@@ -2,7 +2,7 @@
 {
     public class Invoice(string invoiceNumber, DateTime invoiceDate, DateTime periodStart, DateTime periodEnd, decimal energyConsumptionInKwh, decimal peakInKw, decimal energyInjectionInKwh = 0)
     {
-        public int Id { get;set; }
+        public int Id { get; set; }
         public string InvoiceNumber { get; set; } = invoiceNumber;
         public DateTime InvoiceDate { get; set; } = invoiceDate;
         public DateTime PeriodStart { get; set; } = periodStart;

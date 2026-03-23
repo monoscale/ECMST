@@ -1,0 +1,103 @@
+@layer properties {
+    :root, :host {
+        --background-color-primary: white;
+        --color-primary: black;
+        --background-color-secondary: var(--color-primary);
+        --color-secondary: var(--background-color-primary);
+        --color-error: red;
+        --color-delete: red;
+        --color-edit: orange;
+        --border-color: black;
+        --border-width: 3px;
+        --border-style: solid;
+        --padding: 3px;
+        --margin: 5px;
+    }
+}
+
+
+body {
+    font-family: Inconsolata;
+    padding: 10px;
+    background-color: var(--background-color-primary);
+}
+
+h1, h2, h3, h4, h5, h6 {
+    text-decoration: underline;
+}
+
+table {
+    border: var(--border-color) var(--border-width) var(--border-style);
+}
+
+    table th {
+        padding: var(--padding);
+        background-color: var(--background-color-secondary);
+        color: var(--color-secondary);
+        border-top: var(--color-primary) var(--border-width) var(--border-style);
+        border-bottom: var(--color-primary) var(--border-width) var(--border-style);
+    }
+
+
+    table td {
+        padding: var(--padding);
+        border-left: var(--color-primary) var(--border-width) var(--border-style);
+    }
+
+.form-field {
+    display: flex;
+    align-items: center;
+    margin-bottom: var(--margin);
+}
+
+    .form-field label {
+        width: 200px;
+        margin-right: 10px;
+    }
+
+    .form-field input {
+        flex: 1;
+    }
+
+button {
+    margin-right: var(--margin);
+    padding: var(--padding);
+    background-color: var(--background-color-primary);
+    border: var(--border-color) var(--border-width) var(--border-style);
+}
+
+    button:hover:not(:disabled) {
+        cursor: pointer;
+        background-color: var(--background-color-secondary);
+        color: var(--color-secondary);
+    }
+
+li.validation-message {
+    color: var(--color-error);
+}
+
+.link {
+    text-decoration: underline;
+}
+
+    .link:hover {
+        cursor: pointer;
+    }
+
+.link-delete-action:hover {
+    color: var(--color-delete);
+}
+
+.link-edit-action:hover {
+    color: var(--color-edit);
+}
+
+
+.pagination-controls button {
+    border: none;
+}
+
+    .pagination-controls button.active {
+        background-color: var(--background-color-secondary);
+        color: var(--color-secondary);
+    }

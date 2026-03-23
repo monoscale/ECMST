@@ -1,0 +1,111 @@
+﻿@rendermode InteractiveServer
+@page "/"
+@page "/Invoices/List"
+@using ECMST.App.Components;
+@using ECMST.Domain;
+@using System.Linq;
+@using Microsoft.AspNetCore.Components.Authorization;
+@inject ECMST.Database.ECMSTDbContext _dbcontext;
+
+<PageTitle>Home</PageTitle>
+
+<Create InvoiceCreated="@OnInvoiceCreated" InvoiceUpdated="@OnInvoiceUpdated" InvoiceIdToEdit="@InvoiceIdToEdit"></Create>
+
+<h1>Invoices</h1>
+
+<Pagination TItem="ListInvoiceModel" Items="Invoices" DefaultPageSize="10">
+    <ChildContentHeader>
+        <tr>
+            <th colspan="2"></th>
+            <th>Invoice Number</th>
+            <th>Invoice Date</th>
+            <th>Period Start</th>
+            <th>Period End</th>
+            <th>Energy Consumption (kWh)</th>
+            <th>Energy Injection (kWh)</th>
+            <th>Peak (kW)</th>
+        </tr>
+    </ChildContentHeader>
+    <ChildContentRow Context="invoice">
+        <tr>
+            <td class="link link-delete-action" @onclick="@(() => DeleteInvoice(invoice.Id))">Delete</td>
+            <td class="link link-edit-action" @onclick="@(() => StartEditInvoice(invoice.Id))">Edit</td>
+            <td>@invoice.InvoiceNumber</td>
+            <td>@invoice.InvoiceDate.ToShortDateString()</td>
+            <td>@invoice.PeriodStart.ToShortDateString()</td>
+            <td>@invoice.PeriodEnd.ToShortDateString()</td>
+            <td>@invoice.EnergyConsumptionInKwh</td>
+            <td>@invoice.EnergyInjectionInKwh</td>
+            <td>@invoice.PeakInKw</td>
+        </tr>
+    </ChildContentRow>
+</Pagination>
+
+@code {
+    public List<ListInvoiceModel> Invoices { get; set; } = new();
+    public int? InvoiceIdToEdit { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadInvoices();
+    }
+
+    public async Task OnInvoiceCreated(Invoice invoice)
+    {
+        Invoices.Add(new ListInvoiceModel(invoice));
+    }
+
+    public async Task OnInvoiceUpdated()
+    {
+        InvoiceIdToEdit = null;
+        await LoadInvoices();
+    }
+
+    private async Task LoadInvoices()
+    {
+        Invoices = _dbcontext.Invoices.Select(i => new ListInvoiceModel(i)).ToList();
+    }
+
+    public async Task StartEditInvoice(int invoiceId)
+    {
+        InvoiceIdToEdit = invoiceId;
+    }
+
+    public async Task DeleteInvoice(int invoiceId)
+    {
+        var invoice = await _dbcontext.Invoices.FindAsync(invoiceId);
+        if (invoice != null)
+        {
+            _dbcontext.Remove(invoice);
+            await _dbcontext.SaveChangesAsync();
+
+            Invoices.RemoveAll(i => i.Id == invoiceId);
+            StateHasChanged();
+        }
+    }
+
+    public class ListInvoiceModel
+    {
+        public ListInvoiceModel(Invoice invoice)
+        {
+            Id = invoice.Id;
+            InvoiceNumber = invoice.InvoiceNumber;
+            InvoiceDate = invoice.InvoiceDate;
+            PeriodStart = invoice.PeriodStart;
+            PeriodEnd = invoice.PeriodEnd;
+            EnergyConsumptionInKwh = invoice.EnergyConsumptionInKwh;
+            PeakInKw = invoice.PeakInKw;
+            EnergyInjectionInKwh = invoice.EnergyInjectionInKwh;
+        }
+
+        public int Id { get; set; }
+        public string InvoiceNumber { get; set; } = string.Empty;
+        public DateTime InvoiceDate { get; set; } = DateTime.Today;
+        public DateTime PeriodStart { get; set; } = DateTime.Today;
+        public DateTime PeriodEnd { get; set; } = DateTime.Today;
+        public decimal EnergyConsumptionInKwh { get; set; } = 0M;
+        public decimal EnergyInjectionInKwh { get; set; } = 0M;
+        public decimal PeakInKw { get; set; } = 0M;
+        public bool EditMode { get; set; } = false;
+    }
+}

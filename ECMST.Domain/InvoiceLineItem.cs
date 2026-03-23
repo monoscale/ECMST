@@ -22,7 +22,7 @@
         public decimal GetPriceExclVat()
         {
             int days = (InvoiceLine.Invoice.PeriodEnd - InvoiceLine.Invoice.PeriodStart).Days + 1;
-            
+
             return InvoiceItem.CalculationType switch
             {
                 CalculationType.Fixed => UnitPrice / 365 * days,

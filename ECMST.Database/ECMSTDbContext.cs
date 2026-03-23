@@ -1,5 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
-using ECMST.Domain;
+﻿using ECMST.Domain;
+using Microsoft.EntityFrameworkCore;
 
 namespace ECMST.Database
 {
@@ -36,7 +36,7 @@ namespace ECMST.Database
                     .WithOne(e => e.Invoice)
                     .HasForeignKey(e => e.InvoiceId)
                     .OnDelete(DeleteBehavior.Cascade);
-                
+
                 // Ignore calculated properties
                 entity.Ignore(e => e.PriceExclVat);
                 entity.Ignore(e => e.PriceInclVat);
@@ -50,7 +50,7 @@ namespace ECMST.Database
                     .WithOne(e => e.InvoiceLine)
                     .HasForeignKey<InvoiceLineItem>(e => e.InvoiceLineId)
                     .OnDelete(DeleteBehavior.Cascade);
-                
+
                 // Ignore calculated properties
                 entity.Ignore(e => e.PriceExclVat);
                 entity.Ignore(e => e.PriceInclVat);
