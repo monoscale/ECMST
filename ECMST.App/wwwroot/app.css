@@ -7,6 +7,7 @@
         --color-error: red;
         --color-delete: red;
         --color-edit: orange;
+        --color-view: blue;
         --border-color: black;
         --border-width: 3px;
         --border-style: solid;
@@ -76,12 +77,13 @@ li.validation-message {
     color: var(--color-error);
 }
 
-.link {
+.link,a {
     text-decoration: underline;
 }
 
-    .link:hover {
+    .link:hover,a:hover {
         cursor: pointer;
+        color: var(--color-view);
     }
 
 .link-delete-action:hover {
@@ -92,6 +94,9 @@ li.validation-message {
     color: var(--color-edit);
 }
 
+.link-view-action:hover {
+    color: var(--color-view);
+}
 
 .pagination-controls button {
     border: none;

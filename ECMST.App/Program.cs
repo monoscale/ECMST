@@ -1,4 +1,5 @@
 using ECMST.App.Components;
+using ECMST.App.UseCases;
 using ECMST.Database;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -8,6 +9,8 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
 builder.Services.AddDbContext<ECMSTDbContext>();
+builder.Services.AddScoped<CreateInvoiceUseCase>();
+
 new ECMSTDbContext().Database.EnsureCreated();
 
 var app = builder.Build();

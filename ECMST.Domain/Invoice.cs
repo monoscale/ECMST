@@ -10,9 +10,9 @@
         public decimal EnergyConsumptionInKwh { get; set; } = energyConsumptionInKwh;
         public decimal EnergyInjectionInKwh { get; set; } = energyInjectionInKwh;
         public decimal PeakInKw { get; set; } = peakInKw;
-        public List<InvoiceLine> InvoiceLines { get; set; } = new List<InvoiceLine>();
+        public List<InvoiceLine> InvoiceLines { get; set; } = [];
 
-        public decimal PriceExclVat => InvoiceLines.Sum(x => x.PriceExclVat);
-        public decimal PriceInclVat => InvoiceLines.Sum(x => x.PriceInclVat);
+        public decimal PriceExclVat => InvoiceLines.Sum(x => x.GetPriceExclVat());
+        public decimal PriceInclVat => InvoiceLines.Sum(x => x.GetPriceInclVat());
     }
 }

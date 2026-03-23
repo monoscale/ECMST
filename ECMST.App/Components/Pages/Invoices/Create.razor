@@ -3,6 +3,7 @@
 @using Microsoft.AspNetCore.Components;
 @using System.ComponentModel.DataAnnotations;
 @inject ECMST.Database.ECMSTDbContext _dbcontext;
+@inject ECMST.App.UseCases.CreateInvoiceUseCase _createInvoiceUseCase;
 
 <PageTitle>Home</PageTitle>
 
@@ -134,10 +135,8 @@ else
         }
         else
         {
-            var newInvoice = new Invoice(Invoice.InvoiceNumber, Invoice.InvoiceDate.Value, Invoice.PeriodStart.Value, Invoice.PeriodEnd.Value, Invoice.EnergyConsumptionInKwh.Value, Invoice.PeakInKw.Value, Invoice.EnergyInjectionInKwh.Value);
-            _dbcontext.Invoices.Add(newInvoice);
-            _dbcontext.SaveChanges();
-            await InvoiceCreated.InvokeAsync(newInvoice);
+            Invoice invoice = _createInvoiceUseCase.CreateInvoice(Invoice.InvoiceNumber, Invoice.InvoiceDate.Value, Invoice.PeriodStart.Value, Invoice.PeriodEnd.Value, Invoice.EnergyConsumptionInKwh.Value, Invoice.PeakInKw.Value, Invoice.EnergyInjectionInKwh.Value);
+            await InvoiceCreated.InvokeAsync(invoice);
         }
 
         Invoice = new CreateInvoiceModel();

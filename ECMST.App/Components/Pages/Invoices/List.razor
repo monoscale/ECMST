@@ -5,7 +5,9 @@
 @using ECMST.Domain;
 @using System.Linq;
 @using Microsoft.AspNetCore.Components.Authorization;
+@using Microsoft.EntityFrameworkCore;
 @inject ECMST.Database.ECMSTDbContext _dbcontext;
+@inject NavigationManager _navigationManager
 
 <PageTitle>Home</PageTitle>
 
@@ -16,11 +18,12 @@
 <Pagination TItem="ListInvoiceModel" Items="Invoices" DefaultPageSize="10">
     <ChildContentHeader>
         <tr>
-            <th colspan="2"></th>
+            <th colspan="3"></th>
             <th>Invoice Number</th>
             <th>Invoice Date</th>
             <th>Period Start</th>
             <th>Period End</th>
+            <th>Price Incl Vat</th>
             <th>Energy Consumption (kWh)</th>
             <th>Energy Injection (kWh)</th>
             <th>Peak (kW)</th>
@@ -28,12 +31,14 @@
     </ChildContentHeader>
     <ChildContentRow Context="invoice">
         <tr>
-            <td class="link link-delete-action" @onclick="@(() => DeleteInvoice(invoice.Id))">Delete</td>
+            <td class="link link-delete-action" @ondblclick="@(() => DeleteInvoice(invoice.Id))">Delete</td>
             <td class="link link-edit-action" @onclick="@(() => StartEditInvoice(invoice.Id))">Edit</td>
+            <td class="link link-view-action" @onclick="@(() => ViewInvoice(invoice.Id))">View</td>
             <td>@invoice.InvoiceNumber</td>
             <td>@invoice.InvoiceDate.ToShortDateString()</td>
             <td>@invoice.PeriodStart.ToShortDateString()</td>
             <td>@invoice.PeriodEnd.ToShortDateString()</td>
+            <td>@invoice.PriceInclVat</td>
             <td>@invoice.EnergyConsumptionInKwh</td>
             <td>@invoice.EnergyInjectionInKwh</td>
             <td>@invoice.PeakInKw</td>
@@ -63,12 +68,21 @@
 
     private async Task LoadInvoices()
     {
-        Invoices = _dbcontext.Invoices.Select(i => new ListInvoiceModel(i)).ToList();
+        Invoices = _dbcontext.Invoices
+            .Include(x => x.InvoiceLines).ThenInclude(x => x.InvoiceItem).ThenInclude(x => x.VATRate)
+            .OrderByDescending(x => x.InvoiceDate)
+            .Select(i => new ListInvoiceModel(i)).ToList();
     }
 
     public async Task StartEditInvoice(int invoiceId)
     {
         InvoiceIdToEdit = invoiceId;
+    }
+
+    public async Task ViewInvoice(int invoiceId)
+    {
+        _navigationManager.NavigateTo("/InvoiceLines/" + invoiceId);
+
     }
 
     public async Task DeleteInvoice(int invoiceId)
@@ -93,6 +107,7 @@
             InvoiceDate = invoice.InvoiceDate;
             PeriodStart = invoice.PeriodStart;
             PeriodEnd = invoice.PeriodEnd;
+            PriceInclVat = invoice.PriceInclVat.ToString("C");
             EnergyConsumptionInKwh = invoice.EnergyConsumptionInKwh;
             PeakInKw = invoice.PeakInKw;
             EnergyInjectionInKwh = invoice.EnergyInjectionInKwh;
@@ -103,6 +118,7 @@
         public DateTime InvoiceDate { get; set; } = DateTime.Today;
         public DateTime PeriodStart { get; set; } = DateTime.Today;
         public DateTime PeriodEnd { get; set; } = DateTime.Today;
+        public string PriceInclVat { get; set; }
         public decimal EnergyConsumptionInKwh { get; set; } = 0M;
         public decimal EnergyInjectionInKwh { get; set; } = 0M;
         public decimal PeakInKw { get; set; } = 0M;

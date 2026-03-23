@@ -35,13 +35,13 @@ namespace ECMST.Domain.Tests
         public void TestPriceExclAndInclForInvoice()
         {
 
-            InvoiceLineItem item1 = new(new InvoiceLine() { Invoice = baseInvoice }, comfy, 0.1695660M);
-            InvoiceLineItem item2 = new(new InvoiceLine() { Invoice = baseInvoice }, vasteVergoedingComfy, 61.32M);
-            InvoiceLineItem item3 = new(new InvoiceLine() { Invoice = baseInvoice }, capaciteitsterm, 0.1485340M);
+            InvoiceLine item1 = new(baseInvoice, comfy, 0.1695660M);
+            InvoiceLine item2 = new(baseInvoice, vasteVergoedingComfy, 61.32M);
+            InvoiceLine item3 = new(baseInvoice, capaciteitsterm, 0.1485340M);
 
-            baseInvoice.InvoiceLines.Add(item1.InvoiceLine);
-            baseInvoice.InvoiceLines.Add(item2.InvoiceLine);
-            baseInvoice.InvoiceLines.Add(item3.InvoiceLine);
+            baseInvoice.InvoiceLines.Add(item1);
+            baseInvoice.InvoiceLines.Add(item2);
+            baseInvoice.InvoiceLines.Add(item3);
 
             Assert.Multiple(() =>
             {
@@ -54,9 +54,9 @@ namespace ECMST.Domain.Tests
         public void TestPriceExclAndInclForInjection()
         {
             baseInvoice.EnergyInjectionInKwh = 0.31M;
-            InvoiceLineItem item1 = new(new InvoiceLine() { Invoice = baseInvoice }, injectie, -0.0322581M);
+            InvoiceLine item1 = new InvoiceLine(baseInvoice, injectie, -0.0322581M);
 
-            baseInvoice.InvoiceLines.Add(item1.InvoiceLine);
+            baseInvoice.InvoiceLines.Add(item1);
             Assert.Multiple(() =>
             {
                 Assert.That(baseInvoice.PriceExclVat, Is.EqualTo(-0.01).Within(0.0001M));
@@ -73,33 +73,33 @@ namespace ECMST.Domain.Tests
             baseInvoice.EnergyConsumptionInKwh = 431.35M;
             baseInvoice.EnergyInjectionInKwh = 0.31M;
 
-            InvoiceLineItem item1 = new(new InvoiceLine() { Invoice = baseInvoice }, injectie, -0.0322581M);
-            InvoiceLineItem item2 = new(new InvoiceLine() { Invoice = baseInvoice }, comfy, 0.1695660M);
-            InvoiceLineItem item3 = new(new InvoiceLine() { Invoice = baseInvoice }, vasteVergoedingComfy, 61.32M);
-            InvoiceLineItem item4 = new(new InvoiceLine() { Invoice = baseInvoice }, kostenGroeneStroom, 0.0110302M);
-            InvoiceLineItem item5 = new(new InvoiceLine() { Invoice = baseInvoice }, kostenWKK, 0.0036414M);
-            InvoiceLineItem item6 = new(new InvoiceLine() { Invoice = baseInvoice }, openbareDienstverplichtingPiekuren, 0.0249219M);
-            InvoiceLineItem item7 = new(new InvoiceLine() { Invoice = baseInvoice }, tariefDatabeheer, 17.8967742M);
-            InvoiceLineItem item8 = new(new InvoiceLine() { Invoice = baseInvoice }, capaciteitsterm, 0.1484388M);
-            InvoiceLineItem item9 = new(new InvoiceLine() { Invoice = baseInvoice }, verbruik, 0.0259419M);
-            InvoiceLineItem item10 = new(new InvoiceLine() { Invoice = baseInvoice }, toeslagen, 0.0014374M);
-            InvoiceLineItem item11 = new(new InvoiceLine() { Invoice = baseInvoice }, bijdrageEnergie, 0.0019261M);
-            InvoiceLineItem item12 = new(new InvoiceLine() { Invoice = baseInvoice }, bijzondereAccijns, 0.0474800M);
-            InvoiceLineItem item13 = new(new InvoiceLine() { Invoice = baseInvoice }, korting, -7.31M);
+            InvoiceLine item1 = new(baseInvoice, injectie, -0.0322581M);
+            InvoiceLine item2 = new(baseInvoice, comfy, 0.1695660M);
+            InvoiceLine item3 = new(baseInvoice, vasteVergoedingComfy, 61.32M);
+            InvoiceLine item4 = new(baseInvoice, kostenGroeneStroom, 0.0110302M);
+            InvoiceLine item5 = new(baseInvoice, kostenWKK, 0.0036414M);
+            InvoiceLine item6 = new(baseInvoice, openbareDienstverplichtingPiekuren, 0.0249219M);
+            InvoiceLine item7 = new(baseInvoice, tariefDatabeheer, 17.8967742M);
+            InvoiceLine item8 = new(baseInvoice, capaciteitsterm, 0.1484388M);
+            InvoiceLine item9 = new(baseInvoice, verbruik, 0.0259419M);
+            InvoiceLine item10 = new(baseInvoice, toeslagen, 0.0014374M);
+            InvoiceLine item11 = new(baseInvoice, bijdrageEnergie, 0.0019261M);
+            InvoiceLine item12 = new(baseInvoice, bijzondereAccijns, 0.0474800M);
+            InvoiceLine item13 = new(baseInvoice, korting, -7.31M);
 
-            baseInvoice.InvoiceLines.Add(item1.InvoiceLine);
-            baseInvoice.InvoiceLines.Add(item2.InvoiceLine);
-            baseInvoice.InvoiceLines.Add(item3.InvoiceLine);
-            baseInvoice.InvoiceLines.Add(item4.InvoiceLine);
-            baseInvoice.InvoiceLines.Add(item5.InvoiceLine);
-            baseInvoice.InvoiceLines.Add(item6.InvoiceLine);
-            baseInvoice.InvoiceLines.Add(item7.InvoiceLine);
-            baseInvoice.InvoiceLines.Add(item8.InvoiceLine);
-            baseInvoice.InvoiceLines.Add(item9.InvoiceLine);
-            baseInvoice.InvoiceLines.Add(item10.InvoiceLine);
-            baseInvoice.InvoiceLines.Add(item11.InvoiceLine);
-            baseInvoice.InvoiceLines.Add(item12.InvoiceLine);
-            baseInvoice.InvoiceLines.Add(item13.InvoiceLine);
+            baseInvoice.InvoiceLines.Add(item1);
+            baseInvoice.InvoiceLines.Add(item2);
+            baseInvoice.InvoiceLines.Add(item3);
+            baseInvoice.InvoiceLines.Add(item4);
+            baseInvoice.InvoiceLines.Add(item5);
+            baseInvoice.InvoiceLines.Add(item6);
+            baseInvoice.InvoiceLines.Add(item7);
+            baseInvoice.InvoiceLines.Add(item8);
+            baseInvoice.InvoiceLines.Add(item9);
+            baseInvoice.InvoiceLines.Add(item10);
+            baseInvoice.InvoiceLines.Add(item11);
+            baseInvoice.InvoiceLines.Add(item12);
+            baseInvoice.InvoiceLines.Add(item13);
 
             Assert.Multiple(() =>
             {
@@ -112,11 +112,11 @@ namespace ECMST.Domain.Tests
         [Test]
         public void TestPriceExclAndInclForInvoiceItemBasedOnEnergyConsumption()
         {
-            InvoiceLineItem invoiceLineItem = new(new InvoiceLine() { Invoice = baseInvoice }, comfy, 0.1695660M);
+            InvoiceLine invoiceLineItem = new(baseInvoice, comfy, 0.1695660M);
             Assert.Multiple(() =>
             {
-                Assert.That(invoiceLineItem.InvoiceLine.PriceExclVat, Is.EqualTo(38.94M).Within(0.01M));
-                Assert.That(invoiceLineItem.InvoiceLine.PriceInclVat, Is.EqualTo(41.28M).Within(0.01M));
+                Assert.That(invoiceLineItem.GetPriceExclVat(), Is.EqualTo(38.94M).Within(0.01M));
+                Assert.That(invoiceLineItem.GetPriceInclVat(), Is.EqualTo(41.28M).Within(0.01M));
             });
 
         }
@@ -124,11 +124,11 @@ namespace ECMST.Domain.Tests
         [Test]
         public void TestPriceExclAndInclForInvoiceItemFixed()
         {
-            InvoiceLineItem invoiceLineItem = new(new InvoiceLine() { Invoice = baseInvoice }, vasteVergoedingComfy, 61.32M);
+            InvoiceLine invoiceLineItem = new InvoiceLine(baseInvoice, vasteVergoedingComfy, 61.32M);
             Assert.Multiple(() =>
             {
-                Assert.That(invoiceLineItem.InvoiceLine.PriceExclVat, Is.EqualTo(4.7M).Within(0.01M));
-                Assert.That(invoiceLineItem.InvoiceLine.PriceInclVat, Is.EqualTo(4.98M).Within(0.01M));
+                Assert.That(invoiceLineItem.GetPriceExclVat(), Is.EqualTo(4.7M).Within(0.01M));
+                Assert.That(invoiceLineItem.GetPriceInclVat(), Is.EqualTo(4.98M).Within(0.01M));
             });
 
         }
@@ -137,11 +137,11 @@ namespace ECMST.Domain.Tests
         [Test]
         public void TestPriceExclAndInclForInvoiceItemBasedOnPeak()
         {
-            InvoiceLineItem invoiceLineItem = new(new InvoiceLine() { Invoice = baseInvoice }, capaciteitsterm, 0.1485340M);
+            InvoiceLine invoiceLineItem = new InvoiceLine(baseInvoice, capaciteitsterm, 0.1485340M);
             Assert.Multiple(() =>
             {
-                Assert.That(invoiceLineItem.InvoiceLine.PriceExclVat, Is.EqualTo(10.78M).Within(0.01M));
-                Assert.That(invoiceLineItem.InvoiceLine.PriceInclVat, Is.EqualTo(11.43M).Within(0.01M));
+                Assert.That(invoiceLineItem.GetPriceExclVat(), Is.EqualTo(10.78M).Within(0.01M));
+                Assert.That(invoiceLineItem.GetPriceInclVat(), Is.EqualTo(11.43M).Within(0.01M));
             });
 
         }

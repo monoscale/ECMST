@@ -1,0 +1,88 @@
+﻿@rendermode InteractiveServer
+@page "/InvoiceLines/{InvoiceIdParameter}"
+@using ECMST.App.Components;
+@using ECMST.Domain;
+@using System.Linq;
+@using Microsoft.AspNetCore.Components.Authorization;
+@using Microsoft.EntityFrameworkCore;
+@inject ECMST.Database.ECMSTDbContext _dbcontext;
+
+<h1><a href="/">Invoices</a> > InvoiceList</h1>
+
+<Pagination TItem="ListInvoiceLineModel" Items="InvoiceLines" DefaultPageSize="15">
+    <ChildContentHeader>
+        <tr>
+            <th>Description</th>
+            <th>VAT Rate</th>
+            <th>Quantity</th>
+            <th>Unit Price</th>
+            <th>Price Excl Vat</th>
+            <th>Price Incl Vat</th>
+        </tr>
+    </ChildContentHeader>
+
+    <ChildContentRow Context="invoiceLine">
+        <tr>
+            <td>@invoiceLine.Description</td>
+            <td>@invoiceLine.VATRate</td>
+            <td>@invoiceLine.Quantity</td>
+            <td><InputNumber @bind-value="@invoiceLine.UnitPrice" @bind-value:after="@(() => OnUnitPriceChange(invoiceLine.Id, invoiceLine.UnitPrice))"></InputNumber></td>
+            <td>@invoiceLine.PriceExclVat</td>
+            <td>@invoiceLine.PriceInclVat</td>
+        </tr>
+    </ChildContentRow>
+</Pagination>
+
+@code {
+
+    [Parameter]
+    public string? InvoiceIdParameter { get; set; }
+    public int InvoiceId => Convert.ToInt32(InvoiceIdParameter);
+
+    public List<ListInvoiceLineModel> InvoiceLines { get; set; } = new();
+
+    protected async Task LoadInvoiceLines()
+    {
+        InvoiceLines = _dbcontext.InvoiceLines
+            .Include(x => x.Invoice)
+            .Include(x => x.InvoiceItem).ThenInclude(x => x.VATRate)
+            .Where(x => x.InvoiceId == InvoiceId)
+            .Select(x => new ListInvoiceLineModel(x)).ToList();
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadInvoiceLines();  
+    }
+
+    protected async Task OnUnitPriceChange(int invoiceLineId, decimal? newUnitPrice)
+    {
+        _dbcontext.InvoiceLines.Find(invoiceLineId)?.UnitPrice = newUnitPrice;
+        _dbcontext.SaveChanges();
+        await LoadInvoiceLines();
+    }
+
+    public class ListInvoiceLineModel
+    {
+        public ListInvoiceLineModel(InvoiceLine invoiceLine)
+        {
+            Id = invoiceLine.Id;
+            Description = invoiceLine.InvoiceItem.Description;
+            VATRate = invoiceLine.InvoiceItem.VATRate.Rate + "%";
+            Quantity = invoiceLine.GetQuantity()?.ToString() ?? string.Empty;
+            UnitPrice = invoiceLine.UnitPrice;
+            PriceExclVat = invoiceLine.GetPriceExclVat().ToString("C");
+            PriceInclVat = invoiceLine.GetPriceInclVat().ToString("C");
+        }
+
+        public int Id { get; set; }
+        public string Description { get; set; }
+        public string VATRate { get; set; }
+        public string Quantity { get; set; }
+        public decimal? UnitPrice { get; set; }
+        public string PriceExclVat { get; set; }
+        public string PriceInclVat { get; set; }
+
+    }
+
+}
