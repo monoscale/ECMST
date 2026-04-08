@@ -9,7 +9,7 @@
 
 <h1><a href="/">Invoices</a> > InvoiceList</h1>
 
-<Pagination TItem="ListInvoiceLineModel" Items="InvoiceLines" DefaultPageSize="15">
+<ListComponent TItem="ListInvoiceLineModel" Items="InvoiceLines" DefaultPageSize="15">
     <ChildContentHeader>
         <tr>
             <th>Description</th>
@@ -31,7 +31,7 @@
             <td>@invoiceLine.PriceInclVat</td>
         </tr>
     </ChildContentRow>
-</Pagination>
+</ListComponent>
 
 @code {
 
@@ -39,7 +39,7 @@
     public string? InvoiceIdParameter { get; set; }
     public int InvoiceId => Convert.ToInt32(InvoiceIdParameter);
 
-    public List<ListInvoiceLineModel> InvoiceLines { get; set; } = new();
+    public System.Collections.Generic.List<ListInvoiceLineModel> InvoiceLines { get; set; } = new();
 
     protected async Task LoadInvoiceLines()
     {

@@ -1,0 +1,122 @@
+﻿@rendermode InteractiveServer
+@page "/Comparison"
+@using ECMST.App.Components;
+@using ECMST.Domain;
+@using System.Linq;
+@using Microsoft.AspNetCore.Components.Authorization;
+@using Microsoft.EntityFrameworkCore;
+@inject ECMST.Database.ECMSTDbContext _dbcontext;
+
+<h1><a href="/">Invoices</a> > InvoiceList</h1>
+
+<style>
+    .increase {
+        color: red;
+    }
+
+    .decrease {
+        color: green;
+    }
+</style>
+
+<p>@Model.InvoiceA.InvoiceNumber @Model.InvoiceA.InvoiceDate.ToString("dd/MM/yyyy") (*)</p>
+<p>@Model.InvoiceB.InvoiceNumber @Model.InvoiceB.InvoiceDate.ToString("dd/MM/yyyy") (**)</p>
+
+<ListComponent TItem="CompareInvoiceLineModel" Items="ComparedInvoiceLines" DefaultPageSize="15">
+    <ChildContentHeader>
+        <tr>
+            <th>Description</th>
+            <th>Unit Price (*)</th>
+            <th>Unit Price (**)</th>
+            <th>Diff</th>
+        </tr>
+    </ChildContentHeader>
+    <ChildContentRow Context="comparedInvoiceLine">
+        <tr>
+            <td>@comparedInvoiceLine.Description</td>
+            <td>@comparedInvoiceLine.UnitPriceA</td>
+            <td>@comparedInvoiceLine.UnitPriceB</td>
+            @if (comparedInvoiceLine.UnitPriceDelta != 0)
+            {
+                <td class="@comparedInvoiceLine.CSSClass">@comparedInvoiceLine.UnitPriceDelta (@comparedInvoiceLine.UnitPricePercentageDelta %)</td>
+            }
+            else
+            {
+                <td></td>
+            }
+        </tr>
+    </ChildContentRow>
+</ListComponent>
+
+@code {
+
+    [SupplyParameterFromQuery(Name = "InvoiceA")] int InvoiceA { get; set; }
+    [SupplyParameterFromQuery(Name = "InvoiceB")] int InvoiceB { get; set; }
+
+    public List<CompareInvoiceLineModel> ComparedInvoiceLines { get; set; }
+
+    public CompareInvoiceModel Model { get; set; }
+
+    protected override void OnInitialized()
+    {
+        Invoice? invoiceA = _dbcontext.Invoices.Include(x => x.InvoiceLines).ThenInclude(x => x.InvoiceItem).SingleOrDefault(x => x.Id == InvoiceA);
+        Invoice? invoiceB = _dbcontext.Invoices.Include(x => x.InvoiceLines).ThenInclude(x => x.InvoiceItem).SingleOrDefault(x => x.Id == InvoiceB);
+        if (invoiceA == null || invoiceB == null)
+        {
+            throw new ArgumentException();
+        }
+        if (invoiceA.InvoiceDate > invoiceB.InvoiceDate)
+        {
+            Invoice temp = invoiceA;
+            invoiceA = invoiceB;
+            invoiceB = temp;
+        }
+        ComparedInvoiceLines = new List<CompareInvoiceLineModel>();
+        foreach (var lineA in invoiceA.InvoiceLines)
+        {
+            var lineB = invoiceB.InvoiceLines.SingleOrDefault(x => x.InvoiceItemId == lineA.InvoiceItemId);
+            ComparedInvoiceLines.Add(new CompareInvoiceLineModel(lineA, lineB));
+        }
+        Model = new(invoiceA, invoiceB);
+    }
+
+    public class CompareInvoiceLineModel
+    {
+        public string Description { get; private set; }
+        public decimal? UnitPriceA { get; private set; }
+        public decimal? UnitPriceB { get; private set; }
+        public decimal? UnitPriceDelta { get; private set; }
+        public decimal? UnitPricePercentageDelta { get; private set; }
+        public string CSSClass { get; private set; }
+
+        public CompareInvoiceLineModel(InvoiceLine lineA, InvoiceLine lineB)
+        {
+            Description = lineA.InvoiceItem.Description;
+            UnitPriceA = lineA.UnitPrice;
+            UnitPriceB = lineB.UnitPrice;
+            UnitPriceDelta = UnitPriceB - UnitPriceA;
+            if (UnitPriceA.HasValue && UnitPriceB.HasValue  && UnitPriceA != 0)
+            {
+                UnitPricePercentageDelta = Math.Round(1 - UnitPriceB.Value / UnitPriceA.Value, 6);
+            }
+            if (UnitPriceDelta != 0)
+            {
+                CSSClass = UnitPriceDelta < 0 ? "decrease" : "increase";
+            }
+            
+        }
+    }
+
+    public class CompareInvoiceModel
+    {
+
+        public Invoice InvoiceA { get; private set; }
+        public Invoice InvoiceB { get; private set; }
+        
+        public CompareInvoiceModel(Invoice invoiceA, Invoice invoiceB)
+        {
+            InvoiceA = invoiceA;
+            InvoiceB = invoiceB;
+        }
+    }
+}

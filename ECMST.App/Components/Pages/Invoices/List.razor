@@ -15,10 +15,10 @@
 
 <h1>Invoices</h1>
 
-<Pagination TItem="ListInvoiceModel" Items="Invoices" DefaultPageSize="10">
+<ListComponent TItem="ListInvoiceModel" Items="Invoices" DefaultPageSize="10">
     <ChildContentHeader>
         <tr>
-            <th colspan="3"></th>
+            <th colspan="4"></th>
             <th>Invoice Number</th>
             <th>Invoice Date</th>
             <th>Period Start</th>
@@ -31,6 +31,7 @@
     </ChildContentHeader>
     <ChildContentRow Context="invoice">
         <tr>
+            <td><InputCheckbox @bind-Value="invoice.Checked" disabled="@DisableCheckboxes(invoice.Id)"></InputCheckbox></td>
             <td class="link link-delete-action" @ondblclick="@(() => DeleteInvoice(invoice.Id))">Delete</td>
             <td class="link link-edit-action" @onclick="@(() => StartEditInvoice(invoice.Id))">Edit</td>
             <td class="link link-view-action" @onclick="@(() => ViewInvoice(invoice.Id))">View</td>
@@ -44,10 +45,12 @@
             <td>@invoice.PeakInKw</td>
         </tr>
     </ChildContentRow>
-</Pagination>
+</ListComponent>
+
+<button @onclick="@(() => CompareSelectedInvoices())">Compare invoices</button>
 
 @code {
-    public List<ListInvoiceModel> Invoices { get; set; } = new();
+    public System.Collections.Generic.List<ListInvoiceModel> Invoices { get; set; } = new();
     public int? InvoiceIdToEdit { get; set; }
 
     protected override async Task OnInitializedAsync()
@@ -64,6 +67,13 @@
     {
         InvoiceIdToEdit = null;
         await LoadInvoices();
+    }
+
+    public async Task CompareSelectedInvoices()
+    {
+        var checkedInvoices = Invoices.Where(x => x.Checked).Select(x => x.Id).Take(2).ToList();
+       
+        _navigationManager.NavigateTo($"/Comparison?InvoiceA={checkedInvoices[0]}&InvoiceB={checkedInvoices[1]}");
     }
 
     private async Task LoadInvoices()
@@ -98,6 +108,16 @@
         }
     }
 
+    public bool DisableCheckboxes(int invoiceId)
+    {
+        var checkedInvoices = Invoices.Where(x => x.Checked).Select(x => x.Id);
+        if (checkedInvoices.Contains(invoiceId))
+        {
+            return false;
+        }
+        return checkedInvoices.Count() >= 2;
+    }
+
     public class ListInvoiceModel
     {
         public ListInvoiceModel(Invoice invoice)
@@ -123,5 +143,6 @@
         public decimal EnergyInjectionInKwh { get; set; } = 0M;
         public decimal PeakInKw { get; set; } = 0M;
         public bool EditMode { get; set; } = false;
+        public bool Checked { get; set; } = false;
     }
 }
